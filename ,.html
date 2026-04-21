@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>情侣抽签机</title>
+<style>
+*{box-sizing:border-box}
+body{background:#fdf2f8;margin:0;padding:16px;font-family:Arial,sans-serif}
+.container{max-width:420px;margin:0 auto;background:white;border-radius:16px;padding:20px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+h1{text-align:center;color:#dc2626;margin:0 0 16px;font-size:20px}
+.input-box{display:flex;gap:8px;margin-bottom:16px}
+input{flex:1;padding:10px;border:1px solid #e5e7eb;border-radius:10px;font-size:16px}
+button{padding:10px 14px;background:#dc2626;color:white;border:none;border-radius:10px;font-weight:bold}
+.list{border:1px solid #e5e7eb;border-radius:10px;padding:10px;max-height:280px;overflow-y:auto;margin-bottom:16px}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid #f3f4f6}
+.item:last-child{border-bottom:none}
+.del-btn{background:#ef4444;color:white;border:none;border-radius:6px;padding:4px 8px;font-size:12px}
+.draw-btn{width:100%;padding:14px;background:#dc2626;font-size:17px;margin-bottom:16px}
+.result{text-align:center;font-size:18px;font-weight:bold;color:#dc2626;min-height:50px;line-height:50px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>情侣礼物抽签机</h1>
+<div class="input-box">
+<input id="giftInput" placeholder="输入礼物~">
+<button onclick="addGift()">添加</button>
+</div>
+<div class="list" id="giftList"></div>
+<button class="draw-btn" onclick="drawGift()">开始抽签</button>
+<div class="result" id="result">结果显示在这里</div>
+</div>
+
+<script>
+let gifts = JSON.parse(localStorage.getItem("coupleGifts")) || [];
+
+function renderList() {
+  const list = document.getElementById("giftList");
+  list.innerHTML = "";
+  gifts.forEach((gift, index) => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `<span>${gift}</span><button class="del-btn" onclick="deleteGift(${index})">删</button>`;
+    list.appendChild(div);
+  });
+}
+
+function addGift() {
+  const val = document.getElementById("giftInput").value.trim();
+  if (!val) return;
+  gifts.push(val);
+  localStorage.setItem("coupleGifts", JSON.stringify(gifts));
+  renderList();
+  document.getElementById("giftInput").value = "";
+}
+
+function deleteGift(index) {
+  gifts.splice(index, 1);
+  localStorage.setItem("coupleGifts", JSON.stringify(gifts));
+  renderList();
+}
+
+function drawGift() {
+  if (gifts.length === 0) {
+    alert("先添加礼物哦~");
+    return;
+  }
+  const randomGift = gifts[Math.floor(Math.random() * gifts.length)];
+  document.getElementById("result").innerText = `🎁 抽到：${randomGift}`;
+}
+
+renderList();
+</script>
+</body>
+</html>
